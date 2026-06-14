@@ -1,0 +1,120 @@
+<div class="container my-5">
+  <!-- Tarjeta para el Formulario de Creación de Pregunta -->
+  @if (mostrarFormulario) {
+    <div class="card shadow-sm mb-4 animate__animated animate__fadeIn">
+      <div class="card-header text-white" [class.bg-success]="editandoId === null" [class.bg-warning]="editandoId !== null">
+        <h5 class="mb-0">
+          @if (editandoId !== null) {
+            <i class="bi bi-pencil-square me-2"></i>Editar Pregunta #{{ editandoId }}
+          } @else {
+            <i class="bi bi-plus-circle me-2"></i>Nueva Pregunta
+          }
+        </h5>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="pregForm" (ngSubmit)="guardar()">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label for="enunciado" class="form-label fw-semibold">Enunciado de la Pregunta</label>
+              <input type="text" id="enunciado" class="form-control" formControlName="enunciado"
+                     [class.is-invalid]="pregForm.get('enunciado')?.invalid && pregForm.get('enunciado')?.touched"
+                     placeholder="Ej. ¿Cuál es tu lenguaje de programación favorito?">
+              @if (pregForm.get('enunciado')?.invalid && pregForm.get('enunciado')?.touched) {
+                <div class="invalid-feedback">El enunciado es obligatorio y debe tener al menos 10 caracteres.</div>
+              }
+            </div>
+            
+            <div class="col-md-2">
+              <label for="orden" class="form-label fw-semibold">Orden</label>
+              <input type="number" id="orden" class="form-control" formControlName="orden"
+                     [class.is-invalid]="pregForm.get('orden')?.invalid && pregForm.get('orden')?.touched">
+            </div>
+
+            <div class="col-md-2">
+              <label for="peso" class="form-label fw-semibold">Peso (Pts)</label>
+              <input type="number" id="peso" class="form-control" formControlName="peso"
+                     [class.is-invalid]="pregForm.get('peso')?.invalid && pregForm.get('peso')?.touched">
+            </div>
+
+            <div class="col-12">
+              <label for="descripcion" class="form-label fw-semibold">Descripción / Ayuda</label>
+              <textarea id="descripcion" class="form-control" formControlName="descripcion" rows="2"
+                        [class.is-invalid]="pregForm.get('descripcion')?.invalid && pregForm.get('descripcion')?.touched"
+                        placeholder="Brinda contexto o indicaciones adicionales para responder esta pregunta."></textarea>
+              @if (pregForm.get('descripcion')?.invalid && pregForm.get('descripcion')?.touched) {
+                <div class="invalid-feedback">La descripción es obligatoria y debe tener al menos 5 caracteres.</div>
+              }
+            </div>
+          </div>
+
+          <div class="mt-3 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-secondary" (click)="toggleFormulario()">Cancelar</button>
+            <button type="submit" class="btn" [class.btn-success]="editandoId === null" [class.btn-warning]="editandoId !== null" [disabled]="pregForm.invalid">
+              {{ editandoId !== null ? 'Guardar Cambios' : 'Guardar Pregunta' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Tarjeta del Listado de Preguntas -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="bi bi-list-task me-2"></i>Listado de Preguntas</h5>
+      <button class="btn btn-light btn-sm text-primary fw-bold" (click)="toggleFormulario()">
+        @if (mostrarFormulario) {
+          <i class="bi bi-x-lg me-1"></i> Cerrar Formulario
+        } @else {
+          <i class="bi bi-plus-lg me-1"></i> Nueva Pregunta
+        }
+      </button>
+    </div>
+    
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th scope="col" style="width: 5%;">ID</th>
+              <th scope="col" style="width: 10%;">Orden</th>
+              <th scope="col" style="width: 35%;">Enunciado</th>
+              <th scope="col" style="width: 35%;">Descripción</th>
+              <th scope="col" style="width: 5%;">Peso</th>
+              <th scope="col" style="width: 10%;" class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (lista.length > 0) {
+              @for (p of lista; track p.id; let i = $index) {
+                <tr>
+                  <th scope="row" class="text-muted">{{ i + 1 }}</th>
+                  <td><span class="badge bg-secondary">{{ p.orden }}</span></td>
+                  <td class="fw-bold">{{ p.enunciado }}</td>
+                  <td class="text-secondary">{{ p.descripcion }}</td>
+                  <td><span class="badge bg-info text-dark">{{ p.peso }} pts</span></td>
+                  <td class="text-center">
+                    <div class="btn-group" role="group">
+                      <button type="button" class="btn btn-outline-warning btn-sm" title="Editar" (click)="editar(p)">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button type="button" class="btn btn-outline-danger btn-sm" title="Eliminar" (click)="eliminar(p.id)">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            } @else {
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                  <i class="bi bi-exclamation-circle me-2"></i> No hay preguntas disponibles en la encuesta.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
